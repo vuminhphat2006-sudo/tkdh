@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Sinh Tồn 15 Từ Vựng - HUST Giáo Trình</title>
+    <style>
+        :root {
+            --go-color: #ff7675;
+            --play-color: #74b9ff;
+            --do-color: #55efc4;
+            --make-color: #a29bfe;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .main-container {
+            max-width: 850px;
+            width: 100%;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 5px 0;
+            color: #3b82f6;
+            font-size: 2rem;
+            text-transform: uppercase;
+        }
+
+        /* KHU VỰC ĐĂNG KÝ TÊN ĐẦU TRẬN */
+        .login-screen {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+        .login-screen h2 { color: #f1c40f; margin-top: 0; }
+        .login-screen input {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 2px solid #475569;
+            background: #0f172a;
+            color: white;
+            width: 60%;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .login-screen input:focus { border-color: #3b82f6; outline: none; }
+        .start-btn {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .start-btn:hover { background: #2563eb; }
+
+        /* KHU VỰC GAME CHÍNH */
+        .game-zone { display: none; }
+
+        /* BẢNG KIẾN THỨC GHIM TRÊN CÙNG */
+        .important-knowledge-zone {
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid #3b82f6;
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        .matrix-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .summary-card { padding: 12px; border-radius: 8px; color: #0f172a; font-weight: bold; text-align: center; }
+        .sc-go { background: var(--go-color); }
+        .sc-play { background: var(--play-color); }
+        .sc-do { background: var(--do-color); }
+        .sc-make { background: var(--make-color); }
+        .summary-card h4 { margin: 0 0 4px 0; font-size: 1rem; }
+        .summary-card p { margin: 0; font-size: 0.8rem; font-weight: 500; opacity: 0.9; }
+
+        /* HUD TIẾN ĐỘ */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #334155;
+            padding: 12px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        #timerDisplay { color: #ff7675; font-family: monospace; font-size: 1.3rem; }
+        #scoreDisplay { color: #55efc4; }
+
+        /* THẢ TỪ VỰNG ĐỘC NHẤT ĐÃ LỌC BỎ ĐỘNG TỪ */
+        .single-card-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .arena-card {
+            background: #1e293b;
+            border: 3px solid #3b82f6;
+            border-radius: 16px;
+            overflow: hidden;
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            animation: cardAppear 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .art-preview {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 2px solid #334155;
+        }
+        .card-info { padding: 20px; background: #0f172a; text-align: center; }
+        .card-info h3 { margin: 0 0 20px 0; font-size: 1.5rem; color: #fff; letter-spacing: 0.5px; text-transform: uppercase; }
+        
+        .btn-zone { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .opt-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #fff;
+            background: #475569;
+            transition: transform 0.1s;
+        }
+        .opt-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .shake { animation: shakeAnim 0.4s ease-in-out; border-color: #ef4444 !important; }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* BẢNG XẾP HẠNG THI ĐUẢ THỰC TẾ */
+        .leaderboard-section {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .leaderboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .leaderboard-header h3 { margin: 0; color: #f1c40f; }
+        
+        .leaderboard-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .leaderboard-table th { padding: 10px; border-bottom: 2px solid #334155; color: #94a3b8; }
+        .leaderboard-table td { padding: 12px 10px; border-bottom: 1px solid #1e293b; }
+        
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <h1>⚔️ Đấu Trường Sinh Tồn: 15 Hobbies Arena</h1>
+    <p style="text-align: center; color: #94a3b8; margin: 5px 0 20px 0;">Hệ thống lưu giữ kỷ lục thực tế - Chạy đua đẩy nhau lên bảng vàng!</p>
+
+    <div class="login-screen" id="loginScreen">
+        <h2>NHẬP TÊN THI ĐẤU</h2>
+        <input type="text" id="playerNameInput" placeholder="Nhập tên của em..." maxlength="20"><br>
+        <button class="start-btn" onclick="startGame()">BẮT ĐẦU TÍNH GIỜ 🚀</button>
+    </div>
+
+    <div class="game-zone" id="gameZone">
+        <div class="important-knowledge-zone">
+            <div class="matrix-summary-grid">
+                <div class="summary-card sc-go"><h4>GO</h4><p>Môn chuyển dịch, đuôi -ing</p></div>
+                <div class="summary-card sc-play"><h4>PLAY</h4><p>Môn đối kháng, dùng bóng/cầu</p></div>
+                <div class="summary-card sc-do"><h4>DO</h4><p>Môn cá nhân, tự luyện tại chỗ</p></div>
+                <div class="summary-card sc-make"><h4>MAKE</h4><p>Tạo ra thành phẩm sờ được</p></div>
+            </div>
+        </div>
+
+        <div class="hud-bar">
+            <div>Cơ thủ: <span id="hudPlayerName" style="color:#f1c40f;">--</span></div>
+            <div>Tiến độ: <span id="scoreDisplay">0 / 15</span> câu</div>
+            <div>ĐỒNG HỒ: <span id="timerDisplay">00.00s</span></div>
+        </div>
+
+        <div class="single-card-container">
+            <div class="arena-card" id="activeGameCard" data-correct="">
+                <div class="art-preview" id="cardEmoji">❓</div>
+                <div class="card-info">
+                    <h3 id="cardTitle">Loading...</h3>
+                    <div class="btn-zone">
+                        <button class="opt-btn" style="background:#ff7675" onclick="checkAnswer('GO')">GO</button>
+                        <button class="opt-btn" style="background:#74b9ff; color:#0f172a" onclick="checkAnswer('PLAY')">PLAY</button>
+                        <button class="opt-btn" style="background:#55efc4; color:#0f172a" onclick="checkAnswer('DO')">DO</button>
+                        <button class="opt-btn" style="background:#a29bfe" onclick="checkAnswer('MAKE')">MAKE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="leaderboard-section">
+        <div class="leaderboard-header">
+            <h3>🏆 BẢNG VÀNG KỶ LỤC LỚP HỌC (REAL-TIME)</h3>
+            <button class="clear-btn" onclick="clearLeaderboard()">Reset Bảng 🔄</button>
+        </div>
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>HẠNG</th>
+                    <th>TÊN HỌC SINH</th>
+                    <th>THỜI GIAN HOÀN THÀNH</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Kho 15 từ vựng tinh gọn chỉ giữ lại Danh từ theo đúng yêu cầu
+    const vocabularyPool = [
+        { title: "Badminton", emoji: "🏸", correct: "PLAY" },
+        { title: "Ice-skating", emoji: "⛸️", correct: "GO" },
+        { title: "Models", emoji: "🤖", correct: "MAKE" },
+        { title: "Gardening", emoji: "🌱", correct: "DO" },
+        { title: "Soccer", emoji: "⚽", correct: "PLAY" },
+        { title: "Swimming", emoji: "🏊", correct: "GO" },
+        { title: "Stamps", emoji: "✉️", correct: "DO" },
+        { title: "Cakes", emoji: "🎂", correct: "MAKE" },
+        { title: "Chess", emoji: "♟️", correct: "PLAY" },
+        { title: "Cycling", emoji: "🚴", correct: "GO" },
+        { title: "Yoga", emoji: "🧘", correct: "DO" },
+        { title: "Crafts", emoji: "🎨", correct: "MAKE" },
+        { title: "Judo", emoji: "🥋", correct: "DO" },
+        { title: "Jogging", emoji: "🏃", correct: "GO" },
+        { title: "Vlogs", emoji: "🎬", correct: "MAKE" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let playerName = "";
+    let startTime = 0;
+    let timerInterval = null;
+
+    // Load bảng xếp hạng thực tế ngay khi mở trang web
+    window.onload = function() {
+        renderLeaderboard();
+    };
+
+    function startGame() {
+        const inputName = document.getElementById('playerNameInput').value.trim();
+        if (inputName === "") {
+            alert("Hãy điền tên của em để tham gia thi đấu!");
+            return;
+        }
+        
+        playerName = inputName;
+        document.getElementById('loginScreen').style.display = "none";
+        document.getElementById('gameZone').style.display = "block";
+        document.getElementById('hudPlayerName').innerText = playerName;
+
+        // Trộn ngẫu nhiên thứ tự 15 danh từ để tăng độ kịch tính
+        vocabularyPool.sort(() => Math.random() - 0.5);
+
+        currentQuestionIndex = 0;
+        startTime = Date.now();
+        timerInterval = setInterval(updateTimer, 10);
+        renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+        if (currentQuestionIndex >= vocabularyPool.length) {
+            endGame();
+            return;
+        }
+
+        const currentData = vocabularyPool[currentQuestionIndex];
+        const cardElement = document.getElementById('activeGameCard');
+        
+        cardElement.style.animation = 'none';
+        cardElement.offsetHeight; 
+        cardElement.style.animation = 'cardAppear 0.25s cubic-bezier(0.175, 0.885, 0.32, 1)';
+
+        document.getElementById('cardTitle').innerText = currentData.title;
+        document.getElementById('cardEmoji').innerText = currentData.emoji;
+        cardElement.setAttribute('data-correct', currentData.correct);
+    }
+
+    function checkAnswer(userChoice) {
+        const cardElement = document.getElementById('activeGameCard');
+        const correctAnswer = cardElement.getAttribute('data-correct');
+
+        if (userChoice === correctAnswer) {
+            currentQuestionIndex++;
+            document.getElementById('scoreDisplay').innerText = `${currentQuestionIndex} / 15`;
+            renderCurrentQuestion();
+        } else {
+            cardElement.classList.add('shake');
+            setTimeout(() => cardElement.classList.remove('shake'), 400);
+        }
+    }
+
+    function updateTimer() {
+        const diff = Date.now() - startTime;
+        document.getElementById('timerDisplay').innerText = `${(diff / 1000).toFixed(2)}s`;
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        const finalTimeStr = document.getElementById('timerDisplay').innerText;
+        const finalTimeNum = parseFloat(finalTimeStr);
+
+        // Đọc dữ liệu cũ từ bộ nhớ máy tính
+        let leaderboard = JSON.parse(localStorage.getItem('hustle_leaderboard')) || [];
+        
+        // Thêm thành tích mới vào
+        leaderboard.push({ name: playerName.toUpperCase(), time: finalTimeNum });
+        
+        // Sắp xếp: Ai có thời gian nhỏ nhất (nhanh nhất) đứng đầu
+        leaderboard.sort((a, b) => a.time - b.time);
+        
+        // Lưu lại vào bộ nhớ máy tính
+        localStorage.setItem('hustle_leaderboard', JSON.stringify(leaderboard));
+
+        // Cập nhật lại giao diện bảng vàng
+        renderLeaderboard();
+
+        alert(`Hoàn thành! Kỷ lục của ${playerName} là ${finalTimeStr}. Hãy xem bạn đã đẩy ai xuống hạng chưa nhé!`);
+        
+        // Reset về màn hình chờ cho bạn tiếp theo lên máy chơi
+        document.getElementById('playerNameInput').value = "";
+        document.getElementById('gameZone').style.display = "none";
+        document.getElementById('loginScreen').style.display = "block";
+        document.getElementById('scoreDisplay').innerText = "0 / 15";
+    }
+
+    // Hàm vẽ bảng xếp hạng từ dữ liệu lưu trữ thật
+    function renderLeaderboard() {
+        const leaderboard = JSON.parse(localStorage.getItem('hustle_leaderboard')) || [];
+        const tbody = document.getElementById('leaderboardBody');
+        tbody.innerHTML = "";
+
+        if (leaderboard.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b;">Chưa có chiến binh nào ghi danh. Hãy chơi lượt đầu tiên!</td></tr>`;
+            return;
+        }
+
+        leaderboard.forEach((player, index) => {
+            let rankBadge = index + 1;
+            if (index === 0) rankBadge = "🥇 01";
+            else if (index === 1) rankBadge = "🥈 02";
+            else if (index === 2) rankBadge = "🥉 03";
+            else if (index < 9) rankBadge = `0${index + 1}`;
+
+            const row = `<tr>
+                <td style="font-weight:bold; color: ${index < 3 ? '#f1c40f' : '#cbd5e1'}">${rankBadge}</td>
+                <td>${player.name}</td>
+                <td style="font-family: monospace; color:#ff7675; font-weight:bold;">${player.time.toFixed(2)}s</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // Hàm reset bảng xếp hạng khi qua lớp khác
+    function clearLeaderboard() {
+        if (confirm("Phát có chắc chắn muốn xóa toàn bộ bảng xếp hạng của lượt này để bắt đầu lượt đấu mới không?")) {
+            localStorage.removeItem('hustle_leaderboard');
+            renderLeaderboard();
+        }
+    }
+</script>
+
+</body>
+</html>
